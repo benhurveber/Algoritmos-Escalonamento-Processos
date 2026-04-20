@@ -2,9 +2,17 @@ class Escalonamento_Processos():
 
     @classmethod
     def rodar_algoritmo(self, lista_processos):
+
+        def restauracao_backup():
+            for processo in lista_processos:
+                processo.restaurar_backup()
+
         flag_algoritmo = True
         while flag_algoritmo:
-            escolha_algoritmo = int(input('\nQual algoritmo de escalonamento deseja utilizar?\n[1] FCFS\n[8] Popular processos novamente\n[9] Sair\nEscolha: '))
+            for indice, processo in enumerate(lista_processos):
+                processo.posicao = indice
+
+            escolha_algoritmo = int(input('\nQual opção deseja utilizar?\n[1] FCFS\n[2] SJF Preemptivo\n[3] SJF Não Preemptivo\n[7] Imprime lista de processos\n[8] Popular processos novamente\n[9] Sair\nEscolha: '))
             if escolha_algoritmo == 1:
                 tempo = 1
                 tempo_espera = 0
@@ -12,22 +20,99 @@ class Escalonamento_Processos():
 
                 print('')
 
-                for indice, processo in enumerate(lista_processos):
+                for processo in lista_processos:
                     processo.tempo_espera = tempo_espera
                     tempo_espera += processo.tempo_execucao
                     while processo.tempo_restante > 0:
-                        print(f'Tempo[{tempo}]: Processo[{indice}] - Restante = {processo.tempo_restante - 1}')
+                        print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
                         tempo += 1
                         processo.tempo_restante -= 1
 
                 print('')
 
-                for indice, processo in enumerate(lista_processos):
-                    print(f'Processo[{indice}]: Tempo de espera = {processo.tempo_espera}')
+                for processo in lista_processos:
+                    print(f'Processo[{processo.posicao}]: Tempo de espera = {processo.tempo_espera}')
                     tempo_espera_total += processo.tempo_espera
 
                 tempo_medio_espera = tempo_espera_total / len(lista_processos)
-                print(f'\nTempo médio de espera: {tempo_medio_espera:.1f}')
+                print(f'\nTempo médio de espera: {tempo_medio_espera}')
+
+                restauracao_backup()
+
+            elif escolha_algoritmo == 2:
+                print('')
+                flag_sjf = True
+                tempo = 1
+                tempo_espera = 0
+                tempo_espera_total = 0
+
+                lista_processos_ordenada = sorted(lista_processos, key=lambda processo: processo.tempo_execucao)
+                while flag_sjf:
+                    contador_processo_pronto = 0
+                    contador_processos_finalizados = 0
+
+                    for processo in lista_processos:
+                        if processo.tempo_restante == 0:
+                            contador_processos_finalizados += 1
+
+                    if contador_processos_finalizados == len(lista_processos):
+                        flag_sjf = False
+
+                    else:
+                        for processo in lista_processos_ordenada:
+                            
+
+
+                
+            elif escolha_algoritmo == 3:
+                print('')
+                flag_sjf = True
+                tempo = 1
+                tempo_espera = 0
+                tempo_espera_total = 0
+
+                lista_processos_ordenada = sorted(lista_processos, key=lambda processo: processo.tempo_execucao)
+                while flag_sjf:
+                    contador_processo_pronto = 0
+                    contador_processos_finalizados = 0
+
+                    for processo in lista_processos:
+                        if processo.tempo_restante == 0:
+                            contador_processos_finalizados += 1
+
+                    if contador_processos_finalizados == len(lista_processos):
+                        flag_sjf = False
+
+                    else:
+                        for processo in lista_processos_ordenada:
+                            if (processo.tempo_chegada <= tempo) and (processo.tempo_restante > 0):
+                                contador_processo_pronto += 1
+                                processo.tempo_espera = tempo - processo.tempo_chegada
+                                while processo.tempo_restante > 0:
+                                    print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
+                                    tempo += 1
+                                    processo.tempo_restante -= 1
+                                break
+                        if contador_processo_pronto == 0:
+                            print(f'Tempo[{tempo}]: Nenhum processo está pronto.')
+                            tempo += 1
+
+                print('')
+
+                for processo in lista_processos:
+                    print(f'Processo[{processo.posicao}]: Tempo de espera = {processo.tempo_espera}')
+                    tempo_espera_total += processo.tempo_espera
+
+                tempo_medio_espera = tempo_espera_total / len(lista_processos)
+                print(f'\nTempo médio de espera: {tempo_medio_espera}')
+
+                restauracao_backup()
+
+            elif escolha_algoritmo == 7:
+                print('')
+
+                for indice, processo in enumerate(lista_processos):
+                    print(f'Processo[{indice}]: Tempo de execução = {processo.tempo_execucao} - Tempo restante = {processo.tempo_restante} - Tempo de chegada = {processo.tempo_chegada} - Prioridade = {processo.prioridade}')
 
             elif escolha_algoritmo == 8:
                 print('')
