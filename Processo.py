@@ -6,6 +6,7 @@ class Processo():
         self.prioridade = prioridade
         self.tempo_espera = 0
         self.posicao = None
+        self.tempo_finalizacao = None
 
         self.backup()
 
@@ -25,4 +26,4 @@ class Processo():
         self.posicao = self.bkp_posicao
 
     def __repr__(self):
-        return f'{self.tempo_execucao}'
+        return f'{self.tempo_restante}'

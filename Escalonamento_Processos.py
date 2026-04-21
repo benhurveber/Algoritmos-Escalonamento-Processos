@@ -46,23 +46,54 @@ class Escalonamento_Processos():
                 tempo_espera = 0
                 tempo_espera_total = 0
 
-                lista_processos_ordenada = sorted(lista_processos, key=lambda processo: processo.tempo_execucao)
                 while flag_sjf:
-                    contador_processo_pronto = 0
                     contador_processos_finalizados = 0
 
                     for processo in lista_processos:
                         if processo.tempo_restante == 0:
                             contador_processos_finalizados += 1
+                            if processo.tempo_finalizacao is None:
+                                processo.tempo_finalizacao = tempo
 
                     if contador_processos_finalizados == len(lista_processos):
                         flag_sjf = False
 
                     else:
+                        lista_processos_prontos = []
+                        lista_processos_ordenada = sorted(lista_processos, key=lambda processo: processo.tempo_restante)
+
                         for processo in lista_processos_ordenada:
-                            
+                            if (processo.tempo_chegada <= tempo) and (processo.tempo_restante > 0):
+                                lista_processos_prontos.append(processo)
 
+                        if lista_processos_prontos:
+                            menor_tempo_pronto = min(lista_processos_prontos, key=lambda processo: processo.tempo_restante).tempo_restante
+                            for processo in lista_processos_prontos:
+                                if processo.tempo_restante == menor_tempo_pronto:
+                                    print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
+                                    tempo += 1
+                                    processo.tempo_restante -= 1
+                                    break
+                                else:
+                                    tempo += 1
 
+                        else:
+                            print(f'Tempo[{tempo}]: Nenhum processo está pronto.')
+                            tempo += 1
+
+                print('')
+
+                for processo in lista_processos:
+                    turnaround = processo.tempo_finalizacao - processo.tempo_chegada
+                    processo.tempo_espera = turnaround - processo.tempo_execucao
+
+                    print(f'Processo[{processo.posicao}]: Tempo de espera = {processo.tempo_espera}')
+                    tempo_espera_total += processo.tempo_espera
+
+                tempo_medio_espera = tempo_espera_total / len(lista_processos)
+                print(f'\nTempo médio de espera: {tempo_medio_espera}')
+
+                restauracao_backup()
                 
             elif escolha_algoritmo == 3:
                 print('')
@@ -71,7 +102,7 @@ class Escalonamento_Processos():
                 tempo_espera = 0
                 tempo_espera_total = 0
 
-                lista_processos_ordenada = sorted(lista_processos, key=lambda processo: processo.tempo_execucao)
+                lista_processos_ordenada = sorted(lista_processos, key=lambda processo: processo.tempo_restante)
                 while flag_sjf:
                     contador_processo_pronto = 0
                     contador_processos_finalizados = 0
