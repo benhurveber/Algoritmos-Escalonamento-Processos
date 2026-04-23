@@ -12,7 +12,7 @@ class Escalonamento_Processos():
             for indice, processo in enumerate(lista_processos):
                 processo.posicao = indice
 
-            escolha_algoritmo = int(input('\nQual opção deseja utilizar?\n[1] FCFS\n[2] SJF Preemptivo\n[3] SJF Não Preemptivo\n[7] Imprime lista de processos\n[8] Popular processos novamente\n[9] Sair\nEscolha: '))
+            escolha_algoritmo = int(input('\nQual opção deseja utilizar?\n[1] FCFS\n[2] SJF Preemptivo\n[3] SJF Não Preemptivo\n[4] Prioridade Preemptivo\n[5] Prioridade Não Preemptivo\n[6] Round Robin\n[7] Imprime lista de processos\n[8] Popular processos novamente\n[9] Sair\nEscolha: '))
             if escolha_algoritmo == 1:
                 tempo = 1
                 tempo_espera = 0
@@ -138,6 +138,119 @@ class Escalonamento_Processos():
                 print(f'\nTempo médio de espera: {tempo_medio_espera}')
 
                 restauracao_backup()
+
+            elif escolha_algoritmo == 4:
+                print('')
+                flag_prioridade = True
+                tempo = 1
+                tempo_espera = 0
+                tempo_espera_total = 0
+
+                while flag_prioridade:
+                    contador_processos_finalizados = 0
+
+                    for processo in lista_processos:
+                        if processo.tempo_restante == 0:
+                            contador_processos_finalizados += 1
+                            if processo.tempo_finalizacao is None:
+                                processo.tempo_finalizacao = tempo
+
+                    if contador_processos_finalizados == len(lista_processos):
+                        flag_prioridade = False
+
+                    else:
+                        lista_processos_prontos = []
+
+                        for processo in lista_processos:
+                            if (processo.tempo_chegada <= tempo) and (processo.tempo_restante > 0):
+                                lista_processos_prontos.append(processo)
+
+                        if lista_processos_prontos:
+                            maior_prioridade_pronto = max(lista_processos_prontos, key=lambda processo: processo.prioridade).prioridade
+                            for processo in lista_processos_prontos:
+                                if processo.prioridade == maior_prioridade_pronto:
+                                    print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
+                                    tempo += 1
+                                    processo.tempo_restante -= 1
+                                    break
+
+                        else:
+                            print(f'Tempo[{tempo}]: Nenhum processo está pronto.')
+                            tempo += 1
+
+                print('')
+
+                for processo in lista_processos:
+                    turnaround = processo.tempo_finalizacao - processo.tempo_chegada
+                    processo.tempo_espera = turnaround - processo.tempo_execucao
+
+                    print(f'Processo[{processo.posicao}]: Tempo de espera = {processo.tempo_espera}')
+                    tempo_espera_total += processo.tempo_espera
+
+                tempo_medio_espera = tempo_espera_total / len(lista_processos)
+                print(f'\nTempo médio de espera: {tempo_medio_espera}')
+
+                restauracao_backup()
+
+            elif escolha_algoritmo == 5:
+                print('')
+                flag_prioridade = True
+                tempo = 1
+                tempo_espera = 0
+                tempo_espera_total = 0
+
+                while flag_prioridade:
+                    contador_processo_pronto = 0
+                    contador_processos_finalizados = 0
+
+                    for processo in lista_processos:
+                        if processo.tempo_restante == 0:
+                            contador_processos_finalizados += 1
+
+                    if contador_processos_finalizados == len(lista_processos):
+                        flag_prioridade = False
+
+                    else:
+                        lista_processos_prontos = []
+
+                        for processo in lista_processos:
+                            if (processo.tempo_chegada <= tempo) and (processo.tempo_restante > 0):
+                                lista_processos_prontos.append(processo)
+
+                        if lista_processos_prontos:
+                            maior_prioridade_pronto = max(lista_processos_prontos, key=lambda processo: processo.prioridade).prioridade
+
+                            for processo in lista_processos_prontos:
+                                if processo.prioridade == maior_prioridade_pronto:
+                                    contador_processo_pronto += 1
+                                    processo.tempo_espera = tempo - processo.tempo_chegada
+                                    while processo.tempo_restante > 0:
+                                        print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
+                                        tempo += 1
+                                        processo.tempo_restante -= 1
+                                    break
+
+                            if contador_processo_pronto == 0:
+                                print(f'Tempo[{tempo}]: Nenhum processo está pronto.')
+                                tempo += 1
+
+                        else:
+                            print(f'Tempo[{tempo}]: Nenhum processo está pronto.')
+                            tempo += 1
+
+                print('')
+
+                for processo in lista_processos:
+                    print(f'Processo[{processo.posicao}]: Tempo de espera = {processo.tempo_espera}')
+                    tempo_espera_total += processo.tempo_espera
+
+                tempo_medio_espera = tempo_espera_total / len(lista_processos)
+                print(f'\nTempo médio de espera: {tempo_medio_espera}')
+
+                restauracao_backup()
+
+            elif escolha_algoritmo == 6:
+                pass
 
             elif escolha_algoritmo == 7:
                 print('')

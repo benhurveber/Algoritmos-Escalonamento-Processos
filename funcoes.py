@@ -22,7 +22,7 @@ def criacao_manual(lista_processos):
         print(f'\nInsira as seguintes informações para o processo número {criacao + 1}')
         tempo_execucao = int(input('Tempo de execução do processo: '))
         tempo_chegada = int(input('Tempo de chegada do processo: '))
-        prioridade = int(input('Prioridade do processo: '))
+        prioridade = int(input('Prioridade do processo (quanto maior o inteiro, maior a prioridade): '))
 
         lista_processos.append(Processo(tempo_execucao, tempo_chegada, prioridade))
     
