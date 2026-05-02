@@ -250,7 +250,24 @@ class Escalonamento_Processos():
                 restauracao_backup()
 
             elif escolha_algoritmo == 6:
-                pass
+                print('')
+
+                time_slice = int(input('Escolha o time slice: '))
+
+                for processo in lista_processos:
+                    if processo.tempo_execucao:
+                        pass
+
+                # if processo.tempo_restante > 0:
+                            #     for i in range(time_slice):
+                            #         print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
+                            #         tempo += 1
+                            #         processo.tempo_restante -= 1
+                                
+                            #     processo_removido = lista_processos.pop(0)
+                            #     lista_processos.append(processo_removido)
+                            #     break
+                            
 
             elif escolha_algoritmo == 7:
                 print('')
