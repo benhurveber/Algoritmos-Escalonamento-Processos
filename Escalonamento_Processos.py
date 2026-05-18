@@ -253,20 +253,57 @@ class Escalonamento_Processos():
                 print('')
 
                 time_slice = int(input('Escolha o time slice: '))
+                
+                flag_rr = True
+                tempo = 1
+                tempo_espera_total = 0
+
+                while flag_rr:
+                    contador_processos_finalizados = 0
+
+                    for processo in lista_processos:
+                        if processo.tempo_restante == 0:
+                            contador_processos_finalizados += 1
+                            if processo.tempo_finalizacao is None:
+                                processo.tempo_finalizacao = tempo
+                                turnaround = processo.tempo_finalizacao - processo.tempo_chegada
+                                processo.tempo_espera = turnaround - processo.tempo_execucao
+
+                    if contador_processos_finalizados == len(lista_processos):
+                        flag_rr = False
+
+                    else:
+                        lista_processos_prontos = []
+
+                        for processo in lista_processos:
+                            if (processo.tempo_chegada <= tempo) and (processo.tempo_restante > 0):
+                                lista_processos_prontos.append(processo)
+
+                        if lista_processos_prontos:
+                            processo_da_vez = lista_processos_prontos[0]
+                            tempo_limite = tempo + time_slice
+                            while (tempo < tempo_limite) and (processo_da_vez.tempo_restante > 0):
+                                print(f'Tempo[{tempo}]: Processo[{processo_da_vez.posicao}] - Restante = {processo_da_vez.tempo_restante - 1}')
+                                tempo += 1
+                                processo_da_vez.tempo_restante -= 1
+
+                            lista_processos.remove(processo_da_vez)
+                            lista_processos.append(processo_da_vez)
+
+                        else:
+                            print(f'Tempo[{tempo}]: Nenhum processo está pronto.')
+                            tempo += 1
+
+                print('')
 
                 for processo in lista_processos:
-                    if processo.tempo_execucao:
-                        pass
+                    print(f'Processo[{processo.posicao}]: Tempo de espera = {processo.tempo_espera}')
+                    tempo_espera_total += processo.tempo_espera
 
-                # if processo.tempo_restante > 0:
-                            #     for i in range(time_slice):
-                            #         print(f'Tempo[{tempo}]: Processo[{processo.posicao}] - Restante = {processo.tempo_restante - 1}')
-                            #         tempo += 1
-                            #         processo.tempo_restante -= 1
-                                
-                            #     processo_removido = lista_processos.pop(0)
-                            #     lista_processos.append(processo_removido)
-                            #     break
+                tempo_medio_espera = tempo_espera_total / len(lista_processos)
+                print(f'\nTempo médio de espera: {tempo_medio_espera}')
+
+                restauracao_backup()
                             
 
             elif escolha_algoritmo == 7:

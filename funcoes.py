@@ -19,10 +19,23 @@ def criacao_manual(lista_processos):
     quantidade_processos = int(input('Quantos processos deseja criar?\nEscolha: '))
 
     for criacao in range(quantidade_processos):
+        flag_verificacao = True
+
         print(f'\nInsira as seguintes informações para o processo número {criacao + 1}')
-        tempo_execucao = int(input('Tempo de execução do processo: '))
-        tempo_chegada = int(input('Tempo de chegada do processo: '))
-        prioridade = int(input('Prioridade do processo (quanto maior o inteiro, maior a prioridade): '))
+
+        while flag_verificacao:
+            flag_verificacao = False
+
+            try:
+                tempo_execucao = int(input('Tempo de execução do processo: '))
+                tempo_chegada = int(input('Tempo de chegada do processo: '))
+                if tempo_chegada < 1:
+                    raise ValueError
+                prioridade = int(input('Prioridade do processo (quanto maior o inteiro, maior a prioridade): '))
+
+            except ValueError:
+                flag_verificacao = True
+                print('\nO tempo de chegada deve ser superior a 0 (zero), uma vez que a contagem do tempo começa em 1 (um).\nTente novamente!\n')
 
         lista_processos.append(Processo(tempo_execucao, tempo_chegada, prioridade))
     
